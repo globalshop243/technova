@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1877F2">
+<link rel="preconnect" href="https://zedicoxjjqunityplkct.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://zedicoxjjqunityplkct.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<title>TechNova</title>
+<style>
+  :root { --bleu:#1877F2; --bleu2:#1877F2; --accent:#ffffff; --fond:#f0f2f5; --texte:#1c1e21; --err:#b00020; --ok:#12733a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fond); color:var(--texte); min-height:100vh; }
+  header { background:var(--bleu); color:#fff; padding:16px; text-align:center; font-weight:700; font-size:20px; letter-spacing:.3px; }
+  header span { color:var(--accent); font-weight:800; }
+  main { max-width:460px; margin:0 auto; padding:16px; }
+  .view { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  h2 { margin:0 0 14px; font-size:20px; }
+  label { display:block; margin:12px 0 4px; font-size:14px; font-weight:600; }
+  input, select { width:100%; padding:13px 12px; font-size:16px; border:1.5px solid #ccd0d5; border-radius:10px; background:#fff; color:var(--texte); }
+  input:focus, select:focus { outline:none; border-color:var(--bleu2); }
+  .pw { position:relative; }
+  .pw input { padding-right:54px; }
+  .eye { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:46px; height:42px; border:none; background:none; font-size:22px; cursor:pointer; }
+  button.btn { width:100%; margin-top:18px; padding:14px; font-size:17px; font-weight:700; border:none; border-radius:10px; background:var(--bleu2); color:#fff; cursor:pointer; }
+  button.btn:disabled { opacity:.6; }
+  button.btn.sec { background:#e4e6eb; color:#050505; }
+  button.lien { background:none; border:none; color:var(--bleu2); font-size:15px; text-decoration:underline; padding:10px 4px; cursor:pointer; }
+  .liens { display:flex; justify-content:space-between; flex-wrap:wrap; margin-top:8px; }
+  #msg { margin:0 0 12px; padding:12px; border-radius:10px; font-size:15px; }
+  #msg.err { background:#fde7ea; color:var(--err); }
+  #msg.ok { background:#e2f5e9; color:var(--ok); }
+  #cadre { margin:0 0 12px; padding:12px; border-radius:10px; font-size:15px; background:#fff4d6; color:#7a5200; font-weight:600; }
+  #net { margin:0 0 12px; padding:10px 12px; border-radius:10px; font-size:14px; background:#fff4d6; color:#7a5200; }
+  .note { font-size:14px; color:#4a5568; line-height:1.45; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+</style>
+</head>
+<body>
+<header>Tech<span>Nova</span></header>
+<main>
+  <p id="cadre" hidden></p>
+  <p id="net" hidden></p>
+  <p id="msg" hidden></p>
+
+  <section id="v-chargement" class="view"><p class="note">Chargement…</p>
+    <noscript><p class="note" style="color:#b00020">JavaScript est désactivé : ce site ne peut pas fonctionner ici. Ouvrez-le dans Chrome.</p></noscript>
+  </section>
+  <script>
+    window.__demarre = false;
+    setTimeout(function () {
+      if (!window.__demarre) {
+        var c = document.getElementById('v-chargement');
+        if (c) c.innerHTML = '<p class="note" style="color:#b00020">Le site n\'a pas pu démarrer (bibliothèque non chargée). Vérifiez internet puis rechargez la page (F5).</p>';
+      }
+    }, 10000);
+  </script>
+
+  <!-- CONNEXION -->
+  <section id="v-login" class="view" hidden>
+    <h2>Connexion</h2>
+    <label for="l-email">Adresse e-mail</label>
+    <input id="l-email" type="email" autocomplete="email" inputmode="email">
+    <label for="l-pw">Mot de passe</label>
+    <div class="pw"><input id="l-pw" type="password" autocomplete="current-password"><button type="button" class="eye" data-cible="l-pw" aria-label="Voir le mot de passe">👁</button></div>
+    <button class="btn" id="b-login">Se connecter</button>
+    <div class="liens">
+      <button class="lien" data-va="forgot">Mot de passe oublié ?</button>
+      <button class="lien" data-va="signup">Créer un compte</button>
+    </div>
+    <div class="liens"><button class="lien" id="b-test">Tester la connexion au serveur</button></div>
+  </section>
+
+  <!-- INSCRIPTION -->
+  <section id="v-signup" class="view" hidden>
+    <h2>Créer un compte</h2>
+    <label for="s-nom">Nom complet</label>
+    <input id="s-nom" type="text" autocomplete="name">
+    <label for="s-email">Adresse e-mail (Gmail)</label>
+    <input id="s-email" type="email" autocomplete="email" inputmode="email">
+    <label for="s-pw">Mot de passe (6 caractères minimum)</label>
+    <div class="pw"><input id="s-pw" type="password" autocomplete="new-password"><button type="button" class="eye" data-cible="s-pw" aria-label="Voir le mot de passe">👁</button></div>
+    <label for="s-pw2">Répétez le mot de passe</label>
+    <div class="pw"><input id="s-pw2" type="password" autocomplete="new-password"><button type="button" class="eye" data-cible="s-pw2" aria-label="Voir le mot de passe">👁</button></div>
+    <button class="btn" id="b-signup">Créer mon compte</button>
+    <div class="liens"><button class="lien" data-va="login">J'ai déjà un compte</button></div>
+  </section>
+
+  <!-- MOT DE PASSE OUBLIE -->
+  <section id="v-forgot" class="view" hidden>
+    <h2>Mot de passe oublié</h2>
+    <p class="note">Entrez votre adresse e-mail. Vous recevrez un code par e-mail.</p>
+    <label for="f-email">Adresse e-mail</label>
+    <input id="f-email" type="email" autocomplete="email" inputmode="email">
+    <button class="btn" id="b-forgot">Envoyer le code</button>
+    <div class="liens"><button class="lien" data-va="login">Retour à la connexion</button></div>
+  </section>
+
+  <!-- SAISIE DU CODE REÇU PAR E-MAIL + NOUVEAU MOT DE PASSE -->
+  <section id="v-code" class="view" hidden>
+    <h2>Code reçu par e-mail</h2>
+    <p class="note" id="code-note">Entrez le code reçu dans votre boîte Gmail, puis choisissez un nouveau mot de passe.</p>
+    <label for="c-code">Code</label>
+    <input id="c-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+    <label for="c-pw">Nouveau mot de passe</label>
+    <div class="pw"><input id="c-pw" type="password" autocomplete="new-password"><button type="button" class="eye" data-cible="c-pw" aria-label="Voir le mot de passe">👁</button></div>
+    <button class="btn" id="b-code">Changer le mot de passe</button>
+    <div class="liens"><button class="lien" id="b-recode">Renvoyer un code</button><button class="lien" data-va="login">Retour à la connexion</button></div>
+  </section>
+
+  <!-- NOUVEAU MOT DE PASSE (après le lien reçu par e-mail) -->
+  <section id="v-newpass" class="view" hidden>
+    <h2>Nouveau mot de passe</h2>
+    <label for="n-pw">Nouveau mot de passe</label>
+    <div class="pw"><input id="n-pw" type="password" autocomplete="new-password"><button type="button" class="eye" data-cible="n-pw" aria-label="Voir le mot de passe">👁</button></div>
+    <button class="btn" id="b-newpass">Enregistrer</button>
+  </section>
+
+  <!-- ACCUEIL -->
+  <section id="v-home" class="view" hidden>
+    <h2 id="h-bonjour">Bienvenue</h2>
+    <p class="note">Votre compte fonctionne. Les publications, les blocs (dépannage, électronique de puissance, programmation) et l'aide arriveront dans les prochains blocs.</p>
+    <button class="btn" id="b-profil">Mon profil</button>
+    <button class="btn sec" id="b-refresh">Actualiser</button>
+    <button class="btn sec" id="b-logout">Se déconnecter</button>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="v-profile" class="view" hidden>
+    <h2>Mon profil</h2>
+    <label for="p-nom">Nom complet</label>
+    <input id="p-nom" type="text">
+    <div class="deux">
+      <div><label for="p-naiss">Date de naissance</label><input id="p-naiss" type="date"></div>
+      <div><label for="p-exp">Années d'expérience</label><input id="p-exp" type="number" min="0" max="70" inputmode="numeric"></div>
+    </div>
+    <label for="p-etudes">Niveau d'études</label>
+    <select id="p-etudes">
+      <option value="">— Choisir —</option>
+      <option>Autodidacte</option>
+      <option>Secondaire / technique</option>
+      <option>Graduat / licence</option>
+      <option>Master / ingénieur</option>
+      <option>Doctorat</option>
+    </select>
+    <label for="p-spec">Domaine de spécialisation</label>
+    <select id="p-spec">
+      <option value="">— Choisir —</option>
+      <option>Électronique domestique (dépannage)</option>
+      <option>Électronique de puissance / industrielle</option>
+      <option>Programmation</option>
+      <option>Autre</option>
+    </select>
+    <label for="p-langue">Langue</label>
+    <select id="p-langue"><option value="fr">Français</option><option value="en">English</option></select>
+    <button class="btn" id="b-save">Enregistrer</button>
+    <div class="liens"><button class="lien" data-va="home">Retour</button></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if (!window.supabase) { document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>'); }</script>
+<script>
+window.__demarre = !!window.supabase;
+const SUPABASE_URL = 'https://zedicoxjjqunityplkct.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_97vWejkCdzIcNLvNGsVg4g_uEtOhLBK';
+const $ = id => document.getElementById(id);
+let utilisateur = null;
+let enRecuperation = false;
+// Détecte si la page est affichée dans un aperçu (cadre) : internet y est bloqué.
+const dansCadre = (function () { try { return window.top !== window.self; } catch (e) { return true; } })();
+if (dansCadre) {
+  const c = $('cadre');
+  c.textContent = "Cette page s'affiche dans un aperçu, où internet est bloqué : la connexion échouera. Ouvrez le fichier dans Chrome (Ctrl+J, puis clic sur index.html).";
+  c.hidden = false;
+}
+
+/* ---------- Réseau robuste : délai maximum + nouvelles tentatives automatiques ---------- */
+function afficherReseau(texte) {
+  const n = $('net');
+  n.textContent = texte || '';
+  n.hidden = !texte;
+}
+function fetchRobuste(url, init) {
+  init = init || {};
+  // On ne répète pas l'inscription (pour ne pas créer deux fois le compte)
+  const adresse = String(url);
+  const gros = adresse.includes('/storage/v1/');            // envoi de fichiers : un seul essai, longue durée
+  const courrier = /\/auth\/v1\/(signup|recover|resend|otp|magiclink)/.test(adresse);   // envoi d'e-mail : jamais répété
+  const maxEssais = (courrier || gros) ? 1 : 3;
+  const delais = [8000, 12000, 20000];
+  async function essai(n) {
+    const ctrl = new AbortController();
+    const minuteur = setTimeout(() => ctrl.abort(), gros ? 180000 : (courrier ? 60000 : delais[Math.min(n - 1, 2)]));
+    if (init.signal) {
+      if (init.signal.aborted) ctrl.abort();
+      else init.signal.addEventListener('abort', () => ctrl.abort());
+    }
+    try {
+      const rep = await fetch(url, Object.assign({}, init, { signal: ctrl.signal }));
+      clearTimeout(minuteur);
+      if (rep.status >= 502 && rep.status <= 504 && n < maxEssais) throw new Error('serveur indisponible');
+      afficherReseau('');
+      return rep;
+    } catch (e) {
+      clearTimeout(minuteur);
+      if (n < maxEssais && !(init.signal && init.signal.aborted)) {
+        await new Promise(r => setTimeout(r, 1500 * n));
+        return essai(n + 1);
+      }
+      afficherReseau('');
+      throw e;
+    }
+  }
+  return essai(1);
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchRobuste } });
+// Réveil silencieux du serveur dès l'ouverture : la connexion est déjà prête quand on clique
+fetch(SUPABASE_URL + '/auth/v1/health', { headers: { apikey: SUPABASE_KEY } }).catch(function () {});
+
+/* ---------- Mémoire locale du profil (l'accueil s'affiche même si le réseau est lent) ---------- */
+function lireCache(id) { try { return JSON.parse(localStorage.getItem('rt_profil_' + id)); } catch (e) { return null; } }
+function ecrireCache(id, p) { try { localStorage.setItem('rt_profil_' + id, JSON.stringify(p)); } catch (e) {} }
+
+/* ---------- Affichage ---------- */
+function afficher(nom) {
+  document.querySelectorAll('.view').forEach(v => v.hidden = (v.id !== 'v-' + nom));
+  message('');
+  window.scrollTo(0, 0);
+}
+function message(texte, ok) {
+  const m = $('msg');
+  m.textContent = texte || '';
+  m.className = ok ? 'ok' : 'err';
+  m.hidden = !texte;
+}
+function traduire(e) {
+  const t = ((e && e.message) || '').toLowerCase();
+  const nom = (e && e.name) || '';
+  if (nom === 'AbortError' || t.includes('aborted') || t.includes('timeout'))
+    return "La connexion est lente. Réessayez dans un instant.";
+  if (nom === 'AuthRetryableFetchError' || t.includes('failed to fetch') || t.includes('network') || t.includes('load failed') || t.includes('serveur indisponible'))
+    return "La connexion est instable. Réessayez dans un instant.";
+  if (t.includes('invalid login')) return "E-mail ou mot de passe incorrect.";
+  if (t.includes('already registered') || t.includes('already been registered')) return "Un compte existe déjà avec cet e-mail.";
+  if (t.includes('password should be') || t.includes('at least 6')) return "Mot de passe trop court (6 caractères minimum).";
+  if (t.includes('not confirmed')) return "Confirmez d'abord votre e-mail : ouvrez le message reçu dans votre boîte Gmail.";
+  const m = t.match(/after (\d+) seconds?/);
+  if (m) return "Patientez " + m[1] + " secondes avant de redemander un code.";
+  if (t.includes('expired') || t.includes('invalid') && t.includes('token')) return "Code incorrect ou expiré. Vérifiez-le ou demandez un nouveau code.";
+  if (t.includes('rate limit') || t.includes('too many')) return "Trop de tentatives ou d'e-mails envoyés. Réessayez dans un moment.";
+  if (t.includes('same password')) return "Le nouveau mot de passe doit être différent de l'ancien.";
+  if (t.includes('permission denied')) return "Accès refusé à la base (droits manquants). Prévenez l'administrateur.";
+  return "Erreur : " + ((e && e.message) || 'inconnue');
+}
+async function occupe(bouton, travail) {
+  const texte = bouton.textContent;
+  bouton.disabled = true; bouton.textContent = 'Un instant…';
+  try { await travail(); }
+  catch (e) { message(traduire(e)); }
+  finally { bouton.disabled = false; bouton.textContent = texte; }
+}
+
+/* ---------- Boutons simples ---------- */
+document.querySelectorAll('.eye').forEach(b => b.addEventListener('click', () => {
+  const champ = $(b.dataset.cible);
+  const cache = champ.type === 'password';
+  champ.type = cache ? 'text' : 'password';
+  b.textContent = cache ? '🙈' : '👁';
+}));
+document.querySelectorAll('[data-va]').forEach(b => b.addEventListener('click', () => afficher(b.dataset.va)));
+
+// Test de la connexion au serveur (utile pour comprendre un problème de réseau)
+if (!/debug/.test(location.search)) $('b-test').parentElement.hidden = true;
+$('b-test').addEventListener('click', async () => {
+  message('Test en cours…', true);
+  const t0 = performance.now();
+  const ctrl = new AbortController();
+  const m = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const r = await fetch(SUPABASE_URL + '/auth/v1/health', { headers: { apikey: SUPABASE_KEY }, signal: ctrl.signal });
+    clearTimeout(m);
+    message('Serveur joignable (réponse ' + r.status + ') en ' + Math.round(performance.now() - t0) + ' ms. Page : ' + location.protocol + ' ' + (dansCadre ? '(dans un aperçu)' : '(onglet normal)'), r.ok);
+  } catch (e) {
+    clearTimeout(m);
+    message('Serveur injoignable : ' + (e.name === 'AbortError' ? 'aucune réponse en 20 secondes.' : (e.message || 'erreur réseau')) + ' Page : ' + location.protocol + ' ' + (dansCadre ? '(dans un aperçu)' : '(onglet normal)'));
+  }
+});
+
+/* ---------- Connexion / inscription / mot de passe ---------- */
+$('b-login').addEventListener('click', () => occupe($('b-login'), async () => {
+  const email = $('l-email').value.trim(), password = $('l-pw').value;
+  if (!email || !password) return message("Entrez votre e-mail et votre mot de passe.");
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  // La suite (accueil) est gérée par le suivi de session ci-dessous.
+}));
+
+$('b-signup').addEventListener('click', () => occupe($('b-signup'), async () => {
+  const nom = $('s-nom').value.trim(), email = $('s-email').value.trim();
+  const pw = $('s-pw').value, pw2 = $('s-pw2').value;
+  if (!nom || !email || !pw) return message("Remplissez tous les champs.");
+  if (pw.length < 6) return message("Mot de passe trop court (6 caractères minimum).");
+  if (pw !== pw2) return message("Les deux mots de passe ne sont pas identiques.");
+  const { data, error } = await sb.auth.signUp({
+    email, password: pw,
+    options: { data: { nom }, emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) throw error;
+  if (data.user && data.user.identities && data.user.identities.length === 0)
+    return message("Un compte existe déjà avec cet e-mail.");
+  if (!data.session) {
+    afficher('login');
+    message("Compte créé. Un e-mail de confirmation vous a été envoyé : ouvrez-le, touchez le lien, puis connectez-vous.", true);
+  }
+}));
+
+let emailRecup = '';
+let codeEnCours = false;
+async function envoyerCode(email) {
+  const { error } = await sb.auth.resetPasswordForEmail(email);
+  if (error) throw error;
+  emailRecup = email;
+  afficher('code');
+  $('c-code').value = ''; $('c-pw').value = '';
+  message("Un code vient d'être envoyé à " + email + ". Ouvrez votre Gmail (sur n'importe quel appareil) et recopiez-le ici.", true);
+  $('c-code').focus();
+}
+$('b-forgot').addEventListener('click', () => occupe($('b-forgot'), async () => {
+  const email = $('f-email').value.trim();
+  if (!email) return message("Entrez votre adresse e-mail.");
+  await envoyerCode(email);
+}));
+$('b-recode').addEventListener('click', () => occupe($('b-recode'), async () => {
+  if (!emailRecup) return afficher('forgot');
+  await envoyerCode(emailRecup);
+}));
+$('b-code').addEventListener('click', () => occupe($('b-code'), async () => {
+  const code = $('c-code').value.replace(/\s+/g, '');
+  const pw = $('c-pw').value;
+  if (!/^\d{6,8}$/.test(code)) return message("Entrez le code reçu par e-mail (6 à 8 chiffres).");
+  if (pw.length < 6) return message("Mot de passe trop court (6 caractères minimum).");
+  codeEnCours = true; enRecuperation = true;
+  try {
+    const r = await sb.auth.verifyOtp({ email: emailRecup, token: code, type: 'recovery' });
+    if (r.error) throw r.error;
+    const u = await sb.auth.updateUser({ password: pw });
+    if (u.error) throw u.error;
+    enRecuperation = false;
+    const { data } = await sb.auth.getSession();
+    if (data.session) await entrer(data.session.user);
+    message("Mot de passe modifié. Vous êtes connecté.", true);
+  } catch (e) {
+    enRecuperation = false;
+    throw e;
+  } finally { codeEnCours = false; }
+}));
+
+$('b-newpass').addEventListener('click', () => occupe($('b-newpass'), async () => {
+  const pw = $('n-pw').value;
+  if (pw.length < 6) return message("Mot de passe trop court (6 caractères minimum).");
+  const { error } = await sb.auth.updateUser({ password: pw });
+  if (error) throw error;
+  enRecuperation = false;
+  const { data } = await sb.auth.getSession();
+  if (data.session) await entrer(data.session.user);
+  message("Mot de passe modifié.", true);
+}));
+
+/* ---------- Profil ---------- */
+async function assurerProfil(user) {
+  let { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) throw error;
+  if (!data) {
+    const nom = (user.user_metadata && user.user_metadata.nom) || (user.email || 'Membre').split('@')[0];
+    const ins = await sb.from('profiles').insert({ id: user.id, nom }).select().single();
+    if (ins.error) throw ins.error;
+    data = ins.data;
+  }
+  return data;
+}
+function remplirProfil(p) {
+  $('p-nom').value = p.nom || '';
+  $('p-naiss').value = p.date_naissance || '';
+  $('p-exp').value = (p.annees_experience === null || p.annees_experience === undefined) ? '' : p.annees_experience;
+  $('p-etudes').value = p.niveau_etudes || '';
+  $('p-spec').value = p.specialisation || '';
+  $('p-langue').value = p.langue || 'fr';
+  $('h-bonjour').textContent = 'Bienvenue, ' + (p.nom || '');
+}
+async function rafraichirProfil() {
+  const u = utilisateur;
+  if (!u) return;
+  try {
+    const p = await assurerProfil(u);
+    if (utilisateur !== u) return;      // déconnecté pendant l'attente : on ignore
+    ecrireCache(u.id, p);
+    remplirProfil(p);
+    message('');
+  } catch (e) {
+    if (utilisateur !== u) return;
+    message("Profil non actualisé : " + traduire(e));
+  }
+}
+// On entre TOUJOURS dans l'accueil dès que la connexion a réussi, même si le profil tarde.
+async function entrer(user) {
+  utilisateur = user;
+  const meta = (user.user_metadata && user.user_metadata.nom) || (user.email || 'Membre').split('@')[0];
+  remplirProfil(lireCache(user.id) || { nom: meta });
+  afficher('home');
+  await rafraichirProfil();
+}
+$('b-profil').addEventListener('click', () => afficher('profile'));
+$('b-refresh').addEventListener('click', () => occupe($('b-refresh'), rafraichirProfil));
+$('b-save').addEventListener('click', () => occupe($('b-save'), async () => {
+  const u = utilisateur;
+  if (!u) return message("Session terminée : reconnectez-vous.");
+  const nom = $('p-nom').value.trim();
+  if (!nom) return message("Le nom est obligatoire.");
+  const exp = $('p-exp').value;
+  const maj = {
+    nom,
+    date_naissance: $('p-naiss').value || null,
+    annees_experience: exp === '' ? null : parseInt(exp, 10),
+    niveau_etudes: $('p-etudes').value || null,
+    specialisation: $('p-spec').value || null,
+    langue: $('p-langue').value || 'fr'
+  };
+  const { error } = await sb.from('profiles').update(maj).eq('id', u.id);
+  if (error) throw error;
+  ecrireCache(u.id, Object.assign({ id: u.id }, maj));
+  $('h-bonjour').textContent = 'Bienvenue, ' + nom;
+  message("Profil enregistré.", true);
+}));
+
+function viderSessionLocale() {
+  try {
+    Object.keys(localStorage).forEach(k => { if (k.startsWith('sb-') && k.endsWith('-auth-token')) localStorage.removeItem(k); });
+  } catch (e) {}
+}
+$('b-logout').addEventListener('click', () => {
+  utilisateur = null;                 // déconnexion instantanée, sans attendre le réseau
+  viderSessionLocale();
+  $('l-pw').value = '';
+  afficher('login');
+  message("Vous êtes déconnecté.", true);
+  sb.auth.signOut({ scope: 'local' }).catch(function () {});   // le serveur est prévenu en arrière-plan
+});
+
+/* ---------- Suivi de la session (elle est conservée entre les visites) ---------- */
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && codeEnCours) return;
+  if (event === 'PASSWORD_RECOVERY') { enRecuperation = true; afficher('newpass'); return; }
+  if (enRecuperation) return;
+  if (session && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) {
+    if (utilisateur && utilisateur.id === session.user.id) return;
+    setTimeout(() => entrer(session.user), 0);
+  } else if (!session && (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT')) {
+    utilisateur = null;
+    setTimeout(() => afficher('login'), 0);
+  }
+});
+setTimeout(() => { if (!$('v-chargement').hidden) afficher('login'); }, 8000);
+</script>
+<script>
+/* Touche Entrée / Go / OK du clavier (PC et téléphone) : valide le formulaire affiché */
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter' || e.isComposing) return;
+  var el = e.target;
+  if (!el || el.tagName !== 'INPUT') return;
+  var vue = el.closest('.view');
+  if (!vue) return;
+  var btn = vue.querySelector('button.btn:not(.sec)');
+  if (!btn || btn.disabled) return;
+  e.preventDefault();
+  el.blur();
+  btn.click();
+});
+document.querySelectorAll('.view input').forEach(function(i){ i.setAttribute('enterkeyhint', i.type==='password' ? 'go' : 'next'); });
+document.querySelectorAll('#l-pw,#s-pw2,#f-email,#n-pw,#p-nom').forEach(function(i){ i.setAttribute('enterkeyhint','go'); });
+</script>
+<div style="position:fixed;bottom:4px;right:8px;font-size:11px;color:#8a8d91;pointer-events:none">version 9 - app</div>
+</body>
+</html>

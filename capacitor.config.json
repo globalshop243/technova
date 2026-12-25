@@ -1,0 +1,6 @@
+{
+  "appId": "com.globalshop243.technova",
+  "appName": "TechNova",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
